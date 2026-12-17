@@ -85,7 +85,7 @@ builder.Services.AddScoped<ISavingSourceManager, SavingSourceManager>();
 builder.Services.AddScoped<ISocialMediaManager, SocialMediaManager>();
 builder.Services.AddScoped<IUserManager, UserManager>();
 builder.Services.AddScoped<IUtilitiesManager, UtilitiesManager>();
-builder.Services.AddScoped<ITotalsByPeriodManager, TotalsByPeriodManager>();
+builder.Services.AddScoped<IPeriodDatesManager, PeriodDatesManager>();
 builder.Services.AddScoped<IHomeManager, HomeManager>();
 builder.Services.AddScoped<IHomeInvitationManager, HomeInvitationManager>();
 builder.Services.AddScoped<IFinancialAccountByPeriodDatesManager, FinancialAccountByPeriodDatesManager>();

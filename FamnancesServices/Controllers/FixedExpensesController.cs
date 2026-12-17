@@ -17,7 +17,7 @@ namespace FamnancesServices.Controllers
         IFixedExpenseManager _fixedExpenseManager;
         IExpensesBudgetManager _expensesBudgetManager;
         IOutflowManager _outflowManager;
-        ITotalsByPeriodManager _totalsByPeriodManager;
+        IPeriodDatesManager _periodDatesManager;
         IUtilitiesManager _utilitiesManager;
         IFixedExpensePaymentRecordManager _fixedExpensePaymentRecordManager;
 
@@ -26,14 +26,14 @@ namespace FamnancesServices.Controllers
             IFixedExpensePaymentRecordManager fixedExpensePaymentRecordManager,
             IExpensesBudgetManager expensesBudgetManager,
             IOutflowManager outflowManager,
-            ITotalsByPeriodManager totalsByPeriodManager,
+            IPeriodDatesManager periodDatesManager,
             IUtilitiesManager utilitiesManager
             )
         {
             _fixedExpenseManager = fixedExpenseManager;
             _expensesBudgetManager = expensesBudgetManager;
             _outflowManager = outflowManager;
-            _totalsByPeriodManager = totalsByPeriodManager;
+            _periodDatesManager = periodDatesManager;
             _utilitiesManager = utilitiesManager;
             _fixedExpensePaymentRecordManager = fixedExpensePaymentRecordManager;
         }
@@ -45,7 +45,7 @@ namespace FamnancesServices.Controllers
             HttpContext.Items.TryGetValue(Constants.ACCOUNT_ID, out var accountId);
             var userId = Guid.Parse(accountId.ToString());
             var expenses = _fixedExpenseManager.GetAllByUserId(userId);
-            var PeriodDates = _totalsByPeriodManager.GetByCurrentDay(userId);
+            var PeriodDates = _periodDatesManager.GetByCurrentDay(userId);
 
             foreach (var expense in expenses)
             {

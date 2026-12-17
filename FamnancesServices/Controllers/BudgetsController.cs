@@ -17,21 +17,21 @@ namespace FamnancesServices.Controllers
     public class BudgetsController : ControllerBase
     {
         IExpensesBudgetManager _expensesBudgetManager;
-        ITotalsByPeriodManager _totalsByPeriodManager;
+        IPeriodDatesManager _periodDatesManager;
         IExpensesBudgetByPeriodManager _expensesBudgetByPeriodManager;
         IUserManager _userManager;
         IOutflowManager _outflowManager;
 
         public BudgetsController(
             IExpensesBudgetManager expensesBudgetManager,
-            ITotalsByPeriodManager totalsByPeriodManager,
+            IPeriodDatesManager periodDatesManager,
             IExpensesBudgetByPeriodManager expensesBudgetByPeriodManager,
             IUserManager userManager,
             IOutflowManager outflowManager
             )
         {
             _expensesBudgetManager = expensesBudgetManager;
-            _totalsByPeriodManager = totalsByPeriodManager;
+            _periodDatesManager = periodDatesManager;
             _expensesBudgetByPeriodManager = expensesBudgetByPeriodManager;
             _userManager = userManager;
             _outflowManager = outflowManager;
@@ -66,7 +66,7 @@ namespace FamnancesServices.Controllers
             var userId = Guid.Parse(accountId.ToString());
             User user = _userManager.GetById(userId);
 
-            var PeriodDates = _totalsByPeriodManager.GetMostRecent(userId);
+            var PeriodDates = _periodDatesManager.GetMostRecent(userId);
             var summary = _expensesBudgetByPeriodManager.ExpensesBudgetsSummary(userId, user.HomeId, PeriodDates.PeriodDateStart.AddDays(1));
 
             return Ok(summary.Where(e => e.UserId == userId));

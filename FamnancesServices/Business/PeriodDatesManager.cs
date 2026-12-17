@@ -6,10 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FamnancesServices.Business
 {
-    public class TotalsByPeriodManager : ITotalsByPeriodManager
+    public class PeriodDatesManager : IPeriodDatesManager
     {
         DatabaseContext _context;
-        public TotalsByPeriodManager(DatabaseContext context)
+        public PeriodDatesManager(DatabaseContext context)
         {
             _context = context;
         }

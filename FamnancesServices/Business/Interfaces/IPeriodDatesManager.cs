@@ -2,7 +2,7 @@
 
 namespace FamnancesServices.Business.Interfaces
 {
-    public interface ITotalsByPeriodManager
+    public interface IPeriodDatesManager
     {
         bool Exist(Guid userId, DateTime date);
         PeriodDates? GetMostRecent(Guid userId);

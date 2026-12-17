@@ -14,41 +14,36 @@ namespace FamnancesServices.Controllers
     [Route("Api/[controller]")]
     public class AccountingController : ControllerBase
     {
-        ITotalsByPeriodManager _totalsByPeriodManager;
+        IPeriodDatesManager _periodDatesManager;
         IUserManager _userManager;
         IUtilitiesManager _utilitiesManager;
-        IOutflowManager _outflowManager;
-        IInflowManager _inflowManager;
         ISavingRecordManager _savingRecordManager;
         ISavingsPocketManager _savingPocketManager;
         IFixedExpenseManager _fixedExpenseManager;
         IExpensesBudgetByPeriodManager _expensesBudgetByPeriodManager;
         IHomeManager _homeManager;
         IFixedSavingManager _fixedSavingsManager;
-
         IFinancialAccountManager _financialAccountManager;
+        IFinancialAccountByPeriodDatesManager _financialAccountByPeriodDatesManager;
 
 
         public AccountingController(
-            ITotalsByPeriodManager totalsByPeriodManager,
+            IPeriodDatesManager periodDatesManager,
             IUserManager userManager,
             IUtilitiesManager utilitiesManager,
-            IOutflowManager outflowManager,
-            IInflowManager inflowManager,
             ISavingRecordManager savingRecordManager,
             ISavingsPocketManager savingPocketManager,
             IFixedExpenseManager fixedExpenseManager,
             IExpensesBudgetByPeriodManager expensesBudgetByPeriodManager,
             IHomeManager homeManager,
             IFixedSavingManager fixedSavingsManager,
-            IFinancialAccountManager financialAccountManager
+            IFinancialAccountManager financialAccountManager,
+            IFinancialAccountByPeriodDatesManager financialAccountByPeriodDatesManager
             )
         {
-            _totalsByPeriodManager = totalsByPeriodManager;
+            _periodDatesManager = periodDatesManager;
             _userManager = userManager;
             _utilitiesManager = utilitiesManager;
-            _outflowManager = outflowManager;
-            _inflowManager = inflowManager;
             _savingRecordManager = savingRecordManager;
             _savingPocketManager = savingPocketManager;
             _fixedExpenseManager = fixedExpenseManager;
@@ -56,6 +51,7 @@ namespace FamnancesServices.Controllers
             _homeManager = homeManager;
             _fixedSavingsManager = fixedSavingsManager;
             _financialAccountManager = financialAccountManager;
+            _financialAccountByPeriodDatesManager = financialAccountByPeriodDatesManager;
         }
         
         [HttpGet("PeriodSummary/{date}")]
@@ -67,7 +63,7 @@ namespace FamnancesServices.Controllers
             user.FinancialAccounts = _financialAccountManager.GetByUserId(userId).ToList();
 
             PeriodDates? periodDates = date == null? 
-                _totalsByPeriodManager.GetByCurrentDay(userId) : _totalsByPeriodManager.GetByDate(userId, date.Value);
+                _periodDatesManager.GetByCurrentDay(userId) : _periodDatesManager.GetByDate(userId, date.Value);
 
             if (periodDates != null)
             {
@@ -116,12 +112,12 @@ namespace FamnancesServices.Controllers
             var userId = Guid.Parse(accountId.ToString());
             User user = _userManager.GetById(userId);
             PeriodDates? PeriodDates = date == null ?
-                _totalsByPeriodManager.GetByCurrentDay(userId) : _totalsByPeriodManager.GetByDate(userId, date.Value);
+                _periodDatesManager.GetByCurrentDay(userId) : _periodDatesManager.GetByDate(userId, date.Value);
 
             if (PeriodDates != null) {
                 MiniSummaryModel summaryModel = new MiniSummaryModel
                 {
-                    ToBeClosed = !_totalsByPeriodManager.Exist(userId, PeriodDates.PeriodDateEnd.AddDays(1))
+                    ToBeClosed = !_periodDatesManager.Exist(userId, PeriodDates.PeriodDateEnd.AddDays(1))
                                     && (DateTimeEast.Now >= PeriodDates.PeriodDateEnd.AddDays(-3) && DateTimeEast.Now <= PeriodDates.PeriodDateEnd),
                     PeriodFrom = PeriodDates.PeriodDateStart,
                     PeriodTo = PeriodDates.PeriodDateEnd,
@@ -140,11 +136,11 @@ namespace FamnancesServices.Controllers
             HttpContext.Items.TryGetValue(Constants.ACCOUNT_ID, out var accountId);
             User user = _userManager.GetById(Guid.Parse(accountId.ToString()));
 
-            PeriodDates nextPeriod = _totalsByPeriodManager.GetByDate(user.Id, DateTimeEast.Now.AddDays(3));
-            PeriodDates PeriodDates = _totalsByPeriodManager.GetByCurrentDay(user.Id);
+            PeriodDates nextPeriod = _periodDatesManager.GetByDate(user.Id, DateTimeEast.Now.AddDays(3));
+            PeriodDates PeriodDates = _periodDatesManager.GetByCurrentDay(user.Id);
             if (nextPeriod == null )
             {
-                PeriodDates? prevTotalsByPeriod = _totalsByPeriodManager.GetMostRecent(user.Id);
+                PeriodDates? prevTotalsByPeriod = _periodDatesManager.GetMostRecent(user.Id);
                 PeriodDates = GetNewPeriod(user);
                 if (prevTotalsByPeriod == null || prevTotalsByPeriod.Id == PeriodDates.Id)
                 {
@@ -154,6 +150,20 @@ namespace FamnancesServices.Controllers
                 {
                     _expensesBudgetByPeriodManager.CalculateNew(user.Id, PeriodDates.Id, remainderBalance.Where(e => e.IsSavingPocket == false).ToList());
                     _savingRecordManager.ClosePeriod(remainderBalance);
+                }
+
+                List<FinancialAccount> financialAccounts = _financialAccountManager.GetByUserId(user.Id).ToList();
+                foreach(var account in financialAccounts)
+                {
+                    FinancialAccountByPeriodDates financialAccountByPeriodDates = new FinancialAccountByPeriodDates
+                    {
+                        Id = Guid.NewGuid(),
+                        FinancialAccountId = account.Id,
+                        PeriodDatesId = PeriodDates.Id,
+                        TotalWithdrawals = 0,
+                        TotalDeposits = 0
+                    };
+                    _financialAccountByPeriodDatesManager.Save(financialAccountByPeriodDates);
                 }
             }
             return PeriodDates.Id;
@@ -174,7 +184,7 @@ namespace FamnancesServices.Controllers
                 //TotalSavingsExpenses = _savingRecordManager.GetSavingsExpensesByPeriod(periodDates.Item1, periodDates.Item2, user.Id),
                 UserId = user.Id
             };
-            return _totalsByPeriodManager.Save(PeriodDates);
+            return _periodDatesManager.Save(PeriodDates);
         }
 
     }

@@ -14,5 +14,12 @@ namespace FamnancesServices.Business
         }
 
         public IEnumerable<FinancialAccountByPeriodDates> GetByUserId(Guid userId) => context.FinancialAccountByPeriodDates.Include(f => f.FinancialAccount).ThenInclude(f => f.FinancialAccountType).Where(e => e.FinancialAccount.UserId == userId);
+
+        public FinancialAccountByPeriodDates Save(FinancialAccountByPeriodDates financialAccountByPeriodDates)
+        {
+            var entity = context.FinancialAccountByPeriodDates.Add(financialAccountByPeriodDates).Entity;
+            context.SaveChanges();
+            return entity;
+        }
     }
 }
