@@ -95,9 +95,7 @@ namespace FamnancesServices.Controllers
                     PeriodBudget = periodDates.User.BudgetByPeriod,
                     PeriodSpent = periodDates.FinancialAccountsByPeriodDates.Where(e => e.FinancialAccount.FinancialAccountType.Code == "CA").Sum(e => e.TotalWithdrawals),
                     HomeSavings = user.HomeId == null ? 0 : _savingRecordManager.GetHomeSavings(user.HomeId.Value),
-                    Chequing = periodDates.User.FinancialAccounts.Where(e => e.FinancialAccountType.Code == "CA").Sum(e => e.Amount),
-                    Savings = periodDates.User.FinancialAccounts.Where(e => e.FinancialAccountType.Code == "HISA").Sum(e => e.Amount),
-                    PeriodSavingsSpent = periodDates.FinancialAccountsByPeriodDates.Where(e => e.FinancialAccount.FinancialAccountType.Code == "HISA").Sum(e => e.TotalWithdrawals),
+                    FinancialAccounts = _financialAccountManager.GetByPeriod(userId, periodDates.Id).ToList(),
                     Roommates = roommates,
                 };               
                 return Ok(summaryModel);

@@ -4,12 +4,22 @@
     {
         public decimal PeriodBudget { get; set; }
         public decimal PeriodSpent { get; set; }
-        public decimal Chequing { get; set; }
-        public decimal Savings { get; set; }
-        public decimal PeriodSavingsSpent { get; set; }
         public decimal HomeSavings { get; set; }
-
+        public List<FinancialAccountsModel> FinancialAccounts { get; set; }
         public List<RoommateModel> Roommates { get; set; }
+    }
+
+    public class FinancialAccountsModel
+    {
+        public Guid Id { get; set; }
+        public string BankName { get; set; }
+        public string AccountTypeCode { get; set; }
+        public string AccountType { get; set; }
+        public string Name { get; set; }
+        public decimal Value { get; set; }
+        public decimal Deposits { get; set; }
+        public decimal Spent { get; set; }
+        public string Currency { get; set; }
     }
 
     public class RoommateModel
