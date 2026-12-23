@@ -6,6 +6,8 @@ using Famnances.DataCore.ServicesModels;
 using FamnancesServices.Business.Interfaces;
 using FamnancesServices.Models;
 using Microsoft.AspNetCore.Mvc;
+using MiniSummaryFinancialAccount = Famnances.DataCore.ServicesModels.FinancialAccount;
+using FinancialAccount = Famnances.DataCore.Entities.FinancialAccount;
 
 namespace FamnancesServices.Controllers
 {
@@ -119,8 +121,14 @@ namespace FamnancesServices.Controllers
                                     && (DateTimeEast.Now >= PeriodDates.PeriodDateEnd.AddDays(-3) && DateTimeEast.Now <= PeriodDates.PeriodDateEnd),
                     PeriodFrom = PeriodDates.PeriodDateStart,
                     PeriodTo = PeriodDates.PeriodDateEnd,
-                    Chequing = _financialAccountManager.GetByUserId(userId).Where(e => e.FinancialAccountType.Code == "CA").Sum(e => e.Amount),
-                    Savings = _financialAccountManager.GetByUserId(userId).Where(e => e.FinancialAccountType.Code == "HISA").Sum(e => e.Amount),
+                    FinancialAccounts = _financialAccountManager.GetByPeriod(userId, PeriodDates.Id).Select(e => new MiniSummaryFinancialAccount
+                    {
+                        Name = e.Name,
+                        AccountType = e.AccountType,
+                        BankName = e.BankName,
+                        Currency = e.Currency,
+                        Value = e.Value
+                    }).ToList()
                 };
                 return Ok(summaryModel);
             }
